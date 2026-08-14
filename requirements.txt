@@ -1,0 +1,11 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+python-dotenv>=1.0
+openai>=1.40             
+anthropic>=0.34          
+chromadb>=0.5            
+rank-bm25>=0.2.2         
+langchain-text-splitters>=0.2
+pypdf>=4.2               
