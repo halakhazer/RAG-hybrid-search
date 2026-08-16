@@ -41,7 +41,8 @@ class GeneratedAnswer:
     sources: list[Source]
 
 
-def _to_sources(chunks: list[RetrievedChunk]) -> list[Source]:
+def number_sources(chunks: list[RetrievedChunk]) -> list[Source]:
+    """Number retrieved chunks 1..N as citable sources."""
     return [
         Source(
             number=number,
@@ -79,7 +80,7 @@ def generate_answer(query: str, chunks: list[RetrievedChunk]) -> GeneratedAnswer
     With no chunks there is nothing to ground on, so we return the standard
     not-enough-information message without calling the model.
     """
-    sources = _to_sources(chunks)
+    sources = number_sources(chunks)
     if not sources:
         return GeneratedAnswer(answer=_NO_CONTEXT_MESSAGE, sources=[])
 
