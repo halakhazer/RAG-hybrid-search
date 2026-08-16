@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     corpus_path: str = "./corpus"
     chroma_persist_dir: str = "./.chroma"
     chroma_collection: str = "internal_docs"
+    bm25_persist_dir: str = "./.bm25"
 
     # --- Chunking ---
     chunk_strategy: str = "recursive"   # "fixed" | "recursive" 

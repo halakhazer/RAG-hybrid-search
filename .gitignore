@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .env
 .chroma/
+.bm25/
 .venv/
 venv/
 *.egg-info/
