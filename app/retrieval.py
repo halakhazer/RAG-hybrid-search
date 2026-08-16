@@ -9,6 +9,7 @@ from app.config import settings
 from app.stores.base import RetrievedChunk
 from app.stores.dense import DenseStore
 from app.stores.sparse import SparseStore
+from app.rerank import rerank
 
 logger = logging.getLogger(__name__)
 
@@ -82,3 +83,8 @@ class HybridRetriever:
             query,
         )
         return fused
+
+    def retrieve(self, query: str) -> list[RetrievedChunk]:
+        """Full retrieval: hybrid search -> rerank -> top ``final_top_k`` chunks."""
+        candidates = self.search(query)
+        return rerank(query, candidates)
