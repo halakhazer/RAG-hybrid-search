@@ -1,35 +1,120 @@
-# RAG Pipeline with Hybrid Search Over Internal Docs
+# rag-hybrid — RAG Pipeline with Hybrid Search Over Internal Docs
 
-A Retrieval-Augmented Generation service: ingests internal
-documentation, indexes it with **both** dense (vector) and sparse (BM25) search,
-retrieves with **hybrid fusion + reranking**, and generates **grounded answers
-with verified inline citations**.
+A retrieval-augmented generation service that ingests documentation, indexes it
+with **both** dense (vector) and sparse (BM25) search, retrieves with **hybrid
+fusion + reranking**, and generates **grounded answers with verified inline
+citations**, refusing to answer when the retrieved context doesn't support one.
 
-## Stack
+> **Note on the corpus:** this repo ships a small **synthetic** corpus ("Helix
+> Systems": an employee handbook, an IT/security policy, and an internal API
+> reference), authored to exercise the pipeline and give the evaluation set clean
+> ground truth. It is a deliberate test harness, not real company data.
 
-Python 3.11 · OpenAI `text-embedding-3-small` · ChromaDB (embedded) ·
-BM25 (`rank_bm25`) · Claude Sonnet (swappable) · LangChain text splitters ·
-FastAPI · Docker. All settings are env-driven via `app/config.py`.
+## Status
 
-## Quickstart (local)
+Built in phases; each is runnable and tested.
+
+- [x] **Ingestion & chunking**: multi-format loader (md/txt/pdf), switchable
+  fixed / recursive (structure-aware) chunking strategies.
+- [x] **Indexing**: OpenAI embeddings + ChromaDB (dense) and BM25 (sparse),
+  kept in sync over the same chunks, with idempotent re-indexing.
+- [x] **Hybrid retrieval**: dense + sparse fused via Reciprocal Rank Fusion,
+  then an LLM-as-judge reranker.
+- [x] **Grounded generation**: answers cite numbered sources with `[n]` markers.
+- [x] **Citation verification**: structural checks plus LLM-judged support for
+  each cited claim, and a composite confidence score with a not-found gate.
+- [x] **Evaluation harness**: golden Q&A set + retrieval ablation
+  (dense / sparse / hybrid / hybrid+rerank) and end-to-end metrics.
+- [ ] **API service (FastAPI)**: *planned, not yet implemented.*
+- [ ] **Dashboard / UI**: *planned, not yet implemented.*
+- [ ] **Containerization (Docker / docker-compose)**: *planned, not yet implemented.*
+
+## Architecture
+
+```
+documents ─► load ─► chunk ─► ┌─ embed ─► ChromaDB (dense) ─┐
+                              └─ tokenize ─► BM25 (sparse) ──┤
+                                                            ▼
+query ─────────────────────────────────► dense + sparse ─► RRF fusion ─► rerank
+                                                                            ▼
+                                          grounded generation ◄── top-k chunks
+                                                    ▼
+                              answer + verified citations + confidence
+```
+
+## Tech stack
+
+Python 3.11 · OpenAI `text-embedding-3-small` · ChromaDB · BM25 (`rank_bm25`) ·
+Claude (generation, reranking, and citation/answer judging) · LangChain text
+splitters · pytest. All settings are env-driven via `app/config.py`.
+
+## Quick start
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env          # then fill in your API keys
-uvicorn app.api:app --reload
+cp .env.example .env          # add your OPENAI_API_KEY and ANTHROPIC_API_KEY
+python -m app.ingest --reset  # build the dense + sparse indexes
 ```
 
-Check it's alive:
+Ask a question end-to-end:
 
 ```bash
-curl localhost:8000/health
+python -c "from app.pipeline import answer_question; r = answer_question('how much vacation do I get and can I carry days over?'); print(r.answer)"
 ```
 
-## Quickstart (Docker)
+Run the evaluation:
 
 ```bash
-cp .env.example .env          # fill in keys
-docker compose up --build
-curl localhost:8000/health
+python -m eval.runner            # retrieval ablation (embeddings only)
+python -m eval.runner --full     # add end-to-end metrics (uses the LLM)
 ```
+
+Run the tests (offline, no API key needed):
+
+```bash
+python -m pytest -q
+```
+
+## Layout
+
+```
+app/
+  config.py        # env-driven settings
+  loaders.py       # multi-format document loading
+  chunking.py      # fixed / recursive chunking strategies
+  embeddings.py    # OpenAI embedding wrapper
+  llm.py           # provider-agnostic LLM wrapper (default Claude)
+  prompts.py       # loads prompts from prompts/
+  stores/
+    dense.py       # ChromaDB vector store
+    sparse.py      # BM25 keyword store
+  retrieval.py     # hybrid search + RRF fusion + rerank
+  rerank.py        # LLM-as-judge reranker
+  generation.py    # grounded answer generation
+  citations.py     # citation verification
+  pipeline.py      # end-to-end: retrieve -> generate -> verify -> score
+  ingest.py        # CLI indexer
+prompts/           # model prompts (one file per prompt)
+corpus/            # synthetic sample documents
+eval/              # golden set, metrics, runner
+tests/             # test suite
+```
+
+## Design notes
+
+- **Hybrid fusion** uses RRF (rank-based), so cosine and BM25 scores combine without normalization.
+- **BM25 tokenization** preserves identifiers like `ATLAS-429` and
+  `ATLAS_TIMEOUT_MS` as single tokens, so exact-term queries hit.
+- **Citation verification** distinguishes structurally invalid citations
+  (hallucinated `[n]`) from unsupported ones, and degrades gracefully if the
+  judge call fails.
+- **Not-found gate** uses the best retrieved chunk's relevance, so a question with
+  one strongly relevant chunk isn't wrongly refused.
+
+### Evaluation caveat
+
+On the shipped synthetic corpus (~17 chunks), retrieval recall@5 saturates near
+100% for every mode, the corpus is too small to separate them at that depth. The
+harness supports lower `k` (e.g. `--k 1`) and end-to-end metrics; a larger corpus
+is the intended way to produce a meaningful retrieval ablation.
