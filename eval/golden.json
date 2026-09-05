@@ -1,0 +1,178 @@
+[
+  {
+    "id": "pto_days",
+    "type": "lookup",
+    "question": "How many paid vacation days do full-time employees get per year?",
+    "answerable": true,
+    "expected_sources": ["employee_handbook.md"],
+    "reference_answer": "Full-time employees accrue 22 paid vacation days per year."
+  },
+  {
+    "id": "pto_carryover",
+    "type": "lookup",
+    "question": "Can I carry unused vacation days into the next year, and how many?",
+    "answerable": true,
+    "expected_sources": ["employee_handbook.md"],
+    "reference_answer": "Up to 5 unused vacation days carry over; any balance above 5 is forfeited on January 1."
+  },
+  {
+    "id": "expense_deadline",
+    "type": "lookup",
+    "question": "What is the deadline to submit a business expense for reimbursement?",
+    "answerable": true,
+    "expected_sources": ["employee_handbook.md"],
+    "reference_answer": "Submit within 30 days of purchase; expenses submitted after 60 days are not reimbursable."
+  },
+  {
+    "id": "home_office_budget",
+    "type": "lookup",
+    "question": "How much is the home-office equipment budget?",
+    "answerable": true,
+    "expected_sources": ["employee_handbook.md"],
+    "reference_answer": "750 USD per employee per two-year cycle."
+  },
+  {
+    "id": "learning_budget",
+    "type": "lookup",
+    "question": "What is the annual professional development budget and does it roll over?",
+    "answerable": true,
+    "expected_sources": ["employee_handbook.md"],
+    "reference_answer": "1,200 USD per year, and unused budget does not carry over."
+  },
+  {
+    "id": "core_hours",
+    "type": "lookup",
+    "question": "What are the core collaboration hours at Helix?",
+    "answerable": true,
+    "expected_sources": ["employee_handbook.md"],
+    "reference_answer": "10:00 to 16:00 in each employee's local time zone."
+  },
+  {
+    "id": "remote_abroad",
+    "type": "lookup",
+    "question": "Do I need approval to work from a different country for a while?",
+    "answerable": true,
+    "expected_sources": ["employee_handbook.md"],
+    "reference_answer": "Working outside an entity country for more than 30 consecutive days requires written approval from People Operations."
+  },
+  {
+    "id": "mfa_required",
+    "type": "lookup",
+    "question": "Is multi-factor authentication required at Helix?",
+    "answerable": true,
+    "expected_sources": ["it_security_policy.md"],
+    "reference_answer": "Yes, MFA is mandatory for everyone; hardware security keys are required for anyone with production access."
+  },
+  {
+    "id": "password_policy",
+    "type": "lookup",
+    "question": "What are the password requirements for systems not behind SSO?",
+    "answerable": true,
+    "expected_sources": ["it_security_policy.md"],
+    "reference_answer": "At least 14 characters, rotated every 180 days."
+  },
+  {
+    "id": "incident_report",
+    "type": "lookup",
+    "question": "Where and how quickly do I report a suspected security incident?",
+    "answerable": true,
+    "expected_sources": ["it_security_policy.md"],
+    "reference_answer": "Report to security@helix.example within 1 hour of discovery."
+  },
+  {
+    "id": "prod_db_access",
+    "type": "lookup",
+    "question": "How do I access production databases remotely, and how long does that access last?",
+    "answerable": true,
+    "expected_sources": ["it_security_policy.md"],
+    "reference_answer": "Through the prod-admin VPN profile, granted per request, which expires automatically after 8 hours."
+  },
+  {
+    "id": "restricted_data",
+    "type": "lookup",
+    "question": "What counts as Restricted data?",
+    "answerable": true,
+    "expected_sources": ["it_security_policy.md"],
+    "reference_answer": "Customer PII, credentials, and financial records."
+  },
+  {
+    "id": "atlas_auth",
+    "type": "lookup",
+    "question": "How do I authenticate to the Atlas API?",
+    "answerable": true,
+    "expected_sources": ["atlas_api_reference.md"],
+    "reference_answer": "With an API key passed in the X-Atlas-Key request header, scoped to a service account."
+  },
+  {
+    "id": "atlas_rate_limit_code",
+    "type": "lookup",
+    "question": "What error does Atlas return when I exceed the rate limit?",
+    "answerable": true,
+    "expected_sources": ["atlas_api_reference.md"],
+    "reference_answer": "ATLAS-429, with a Retry-After header."
+  },
+  {
+    "id": "atlas_timeout_default",
+    "type": "lookup",
+    "question": "What is the default request timeout for the Atlas client?",
+    "answerable": true,
+    "expected_sources": ["atlas_api_reference.md"],
+    "reference_answer": "ATLAS_TIMEOUT_MS defaults to 5000 milliseconds."
+  },
+  {
+    "id": "atlas_register_scope",
+    "type": "lookup",
+    "question": "What scope do I need to register a new service in Atlas?",
+    "answerable": true,
+    "expected_sources": ["atlas_api_reference.md"],
+    "reference_answer": "The services:write scope, for POST /v2/services."
+  },
+  {
+    "id": "expense_security_key",
+    "type": "multi_hop",
+    "question": "I need a hardware security key for my production access. Am I required to have one, and can I expense it?",
+    "answerable": true,
+    "expected_sources": ["it_security_policy.md", "employee_handbook.md"],
+    "reference_answer": "Hardware security keys are required for production access, and business purchases can be reimbursed with an itemized receipt submitted within 30 days (over 500 USD needs manager approval first)."
+  },
+  {
+    "id": "stolen_laptop",
+    "type": "multi_hop",
+    "question": "My work laptop was stolen. What do I need to do, and how fast will Security respond?",
+    "answerable": true,
+    "expected_sources": ["it_security_policy.md"],
+    "reference_answer": "Report it through the incident process (email security@helix.example within 1 hour) so the device can be remotely wiped; Security acknowledges within 30 minutes and begins triage within 2 hours during business hours."
+  },
+  {
+    "id": "dental_plan",
+    "type": "no_answer",
+    "question": "What does the company dental insurance plan cover?",
+    "answerable": false,
+    "expected_sources": [],
+    "reference_answer": "Not covered in the Helix documents; the system should decline to answer rather than guess."
+  },
+  {
+    "id": "parental_leave",
+    "type": "no_answer",
+    "question": "How many weeks of paid parental leave do employees get?",
+    "answerable": false,
+    "expected_sources": [],
+    "reference_answer": "Not covered in the Helix documents; the system should decline to answer rather than guess."
+  },
+  {
+    "id": "ceo_name",
+    "type": "no_answer",
+    "question": "Who is the CEO of Helix?",
+    "answerable": false,
+    "expected_sources": [],
+    "reference_answer": "Not covered in the Helix documents; the system should decline to answer rather than guess."
+  },
+  {
+    "id": "ambiguous_limit",
+    "type": "ambiguous",
+    "question": "What is the limit?",
+    "answerable": true,
+    "expected_sources": [],
+    "reference_answer": "Ambiguous: 'limit' could mean the Atlas rate limit (600 requests/min), the expense approval limit (500 USD), or vacation carryover (5 days). A good answer asks which, or addresses the most likely one."
+  }
+]
