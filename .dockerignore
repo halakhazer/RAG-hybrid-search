@@ -1,0 +1,11 @@
+.git
+**/.env
+**/.env.*
+**/.chroma
+**/.bm25
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+eval/results

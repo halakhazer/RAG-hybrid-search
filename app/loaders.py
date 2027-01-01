@@ -51,7 +51,7 @@ def _load_text_file(path: Path) -> list[LoadedDocument]:
         LoadedDocument(
             text=text,
             source=path.name,
-            path=str(path),
+            path=str(path.resolve()),
             filetype=path.suffix.lstrip(".").lower(),
         )
     ]
@@ -69,7 +69,7 @@ def _load_pdf_file(path: Path) -> list[LoadedDocument]:
             LoadedDocument(
                 text=text,
                 source=path.name,
-                path=str(path),
+                path=str(path.resolve()),
                 filetype="pdf",
                 page=page_number,
             )

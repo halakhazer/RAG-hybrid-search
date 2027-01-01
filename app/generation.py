@@ -16,7 +16,7 @@ from app.stores.base import RetrievedChunk
 logger = logging.getLogger(__name__)
 
 _MAX_TOKENS = 1024
-_NO_CONTEXT_MESSAGE = (
+NO_CONTEXT_MESSAGE = (
     "The provided documents do not contain enough information to answer this."
 )
 
@@ -82,7 +82,7 @@ def generate_answer(query: str, chunks: list[RetrievedChunk]) -> GeneratedAnswer
     """
     sources = number_sources(chunks)
     if not sources:
-        return GeneratedAnswer(answer=_NO_CONTEXT_MESSAGE, sources=[])
+        return GeneratedAnswer(answer=NO_CONTEXT_MESSAGE, sources=[])
 
     answer = complete(
         _build_user_message(query, sources),

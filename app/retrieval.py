@@ -84,7 +84,10 @@ class HybridRetriever:
         )
         return fused
 
-    def retrieve(self, query: str) -> list[RetrievedChunk]:
-        """Full retrieval: hybrid search -> rerank -> top ``final_top_k`` chunks."""
+    def retrieve(self, query: str, top_k: int | None = None) -> list[RetrievedChunk]:
+        """Full retrieval: hybrid search -> rerank -> top ``top_k`` chunks.
+
+        ``top_k`` defaults to ``final_top_k``.
+        """
         candidates = self.search(query)
-        return rerank(query, candidates)
+        return rerank(query, candidates, top_k)

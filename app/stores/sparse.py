@@ -16,7 +16,7 @@ from rank_bm25 import BM25Okapi
 
 from app.chunking import Chunk
 from app.config import settings
-from app.stores.base import RetrievedChunk
+from app.stores.base import RetrievedChunk, is_stale
 
 logger = logging.getLogger(__name__)
 
@@ -81,6 +81,20 @@ class SparseStore:
         self._rebuild()
         self._persist()
         logger.info("Sparse store now holds %d chunk(s)", len(self._records))
+
+    def prune(self, root: Path, keep_ids: set[str]) -> None:
+        """Delete chunks under ``root`` whose ids are not in ``keep_ids``."""
+        kept = [
+            record
+            for record in self._records
+            if not is_stale(record["chunk_id"], record.get("metadata"), root, keep_ids)
+        ]
+        removed = len(self._records) - len(kept)
+        if removed:
+            self._records = kept
+            self._rebuild()
+            self._persist()
+            logger.info("Sparse store pruned %d stale chunk(s)", removed)
 
     def query(self, text: str, k: int) -> list[RetrievedChunk]:
         """Return up to ``k`` chunks that share a term with the query, ranked by BM25.

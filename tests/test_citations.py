@@ -72,3 +72,15 @@ def test_string_boolean_is_parsed(monkeypatch):
     _stub_judge(monkeypatch, '[{"index": 1, "supported": "false"}]')
     result = verify_citations("Claim [1].", [_src(1, "text")])
     assert result[0].supported is False  # not truthy-string bug
+
+
+def test_marker_after_period_belongs_to_the_preceding_sentence():
+    pairs = citations._claim_pairs("You get 22 days. [1] Five carry over. [2]", {1, 2})
+    assert pairs == [("You get 22 days.", 1), ("Five carry over.", 2)]
+
+
+def test_grouped_markers_are_parsed():
+    assert extract_citation_numbers("Both apply [1, 2]. Also [3,1].") == [1, 2, 3]
+    assert citations._claim_pairs("Both apply. [1, 2]", {1, 2}) == [
+        ("Both apply.", 1), ("Both apply.", 2),
+    ]

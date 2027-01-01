@@ -128,3 +128,10 @@ def test_chunk_documents_flattens_batch(small):
     ]
     chunks = chunk_documents(docs, strategy="fixed")
     assert {c.source for c in chunks} == {"a.txt", "b.txt"}
+
+
+def test_same_file_name_in_different_folders_gets_distinct_ids():
+    first = LoadedDocument(text="one", source="README.md", path="/x/hr/README.md", filetype="md")
+    second = LoadedDocument(text="two", source="README.md", path="/x/it/README.md", filetype="md")
+    ids = [c.chunk_id for c in chunk_documents([first, second])]
+    assert len(set(ids)) == 2

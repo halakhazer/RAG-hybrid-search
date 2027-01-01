@@ -18,8 +18,9 @@ from app.prompts import load_prompt
 
 logger = logging.getLogger(__name__)
 
-_CITATION_PATTERN = re.compile(r"\[(\d+)\]")
+_CITATION_PATTERN = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")  # [1] or [1, 2]
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
+_LEADING_CITATIONS = re.compile(rf"^(?:{_CITATION_PATTERN.pattern}\s*)+")
 _SNIPPET_CHARS = 240
 _MAX_TOKENS = 512
 
@@ -43,17 +44,30 @@ def extract_citation_numbers(text: str) -> list[int]:
     seen: set[int] = set()
     ordered: list[int] = []
     for match in _CITATION_PATTERN.finditer(text):
-        number = int(match.group(1))
-        if number not in seen:
-            seen.add(number)
-            ordered.append(number)
+        for number in map(int, match.group(1).split(",")):
+            if number not in seen:
+                seen.add(number)
+                ordered.append(number)
     return ordered
+
+
+def _sentences(answer: str) -> list[str]:
+    """Split into sentences, keeping markers written after the period with theirs."""
+    sentences: list[str] = []
+    for piece in _SENTENCE_SPLIT.split(answer.strip()):
+        leading = _LEADING_CITATIONS.match(piece)
+        if leading and sentences:
+            sentences[-1] += " " + leading.group().strip()
+            piece = piece[leading.end():]
+        if piece:
+            sentences.append(piece)
+    return sentences
 
 
 def _claim_pairs(answer: str, valid_numbers: set[int]) -> list[tuple[str, int]]:
     """Pair each sentence's claim text with each valid citation number it carries."""
     pairs: list[tuple[str, int]] = []
-    for sentence in _SENTENCE_SPLIT.split(answer.strip()):
+    for sentence in _sentences(answer):
         claim = _CITATION_PATTERN.sub("", sentence).strip()
         if not claim:
             continue

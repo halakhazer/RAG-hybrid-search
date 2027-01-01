@@ -1,10 +1,15 @@
 """Tests for the eval runner's aggregation."""
 from __future__ import annotations
 
+import pytest
+
+import app.rerank as rerank_module
 import eval.runner as runner
 from app.citations import Citation
 from app.generation import Source
 from app.pipeline import AnswerResult, Confidence
+from app.retrieval import HybridRetriever
+from app.stores.base import RetrievedChunk
 from eval.dataset import EvalCase
 from eval.runner import evaluate_pipeline, evaluate_retrieval, format_retrieval_table
 
@@ -80,3 +85,13 @@ def test_format_table_contains_modes():
     )
     table = format_retrieval_table(scores, 5)
     assert "dense" in table and "hybrid_rerank" in table and "recall@5" in table
+
+
+@pytest.mark.parametrize("k", [1, 8])
+def test_hybrid_rerank_honours_k(monkeypatch, k):
+    chunks = [RetrievedChunk(str(i), "t", 0.0, "hybrid", source=f"{i}.md") for i in range(10)]
+    hybrid = HybridRetriever(dense=object(), sparse=object())
+    monkeypatch.setattr(hybrid, "search", lambda query: chunks)
+    monkeypatch.setattr(rerank_module, "complete", lambda *a, **kw: "unparseable")
+    retrieve = runner._make_retrieve_fn(None, None, hybrid)
+    assert len(retrieve("hybrid_rerank", "q", k)) == k

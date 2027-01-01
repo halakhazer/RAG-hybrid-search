@@ -36,13 +36,14 @@ class Chunk:
     through indexing, retrieval, and citation."""
 
     text: str
-    chunk_id: str           # stable, deterministic id: "source::page::index"
+    chunk_id: str           # stable, deterministic id: "path::page::index"
     source: str             # originating file name
     chunk_index: int        # 0-based position within its loaded unit
     chunk_strategy: str     # which strategy produced it
     char_count: int         # len(text), kept for eval/analysis
     section: str | None = None   # heading path for structure-aware chunks
     page: int | None = None      # PDF page, carried from the loader
+    path: str = ""               # originating file path, used to prune stale chunks
 
     def as_metadata(self) -> dict:
         """Return non-text fields as a flat dict for the vector store."""
@@ -54,6 +55,7 @@ class Chunk:
             "char_count": self.char_count,
             "section": self.section,
             "page": self.page,
+            "path": self.path,
         }
         return {key: value for key, value in meta.items() if value is not None}
 
@@ -127,13 +129,14 @@ def chunk_document(doc: LoadedDocument, strategy: str | None = None) -> list[Chu
         chunks.append(
             Chunk(
                 text=text,
-                chunk_id=f"{doc.source}::{doc.page or 0}::{index}",
+                chunk_id=f"{doc.path}::{doc.page or 0}::{index}",
                 source=doc.source,
                 chunk_index=index,
                 chunk_strategy=strategy,
                 char_count=len(text),
                 section=section,
                 page=doc.page,
+                path=doc.path,
             )
         )
     return chunks
