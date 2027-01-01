@@ -31,7 +31,7 @@ _NOT_FOUND_MESSAGE = (
 class Confidence:
     """The confidence breakdown for an answer, each component in [0, 1]."""
 
-    retrieval: float     # how relevant the retrieved chunks are
+    retrieval: float | None  # relevance of the chunks; None if not reranked
     coverage: float      # share of citations that are supported
     composite: float     # combined score
 
@@ -47,10 +47,16 @@ class AnswerResult:
     low_confidence: bool
 
 
-def _retrieval_confidence(chunks: list[RetrievedChunk]) -> float:
-    """Relevance of the *best* reranked chunk, normalized to [0, 1]."""
+def _retrieval_confidence(chunks: list[RetrievedChunk]) -> float | None:
+    """Relevance of the *best* reranked chunk, normalized to [0, 1].
+
+    Returns None when the reranker fell back to fusion order: RRF scores are on a
+    different scale and say nothing about absolute relevance.
+    """
     if not chunks:
         return 0.0
+    if not any(chunk.retriever == "reranked" for chunk in chunks):
+        return None
     top_score = max(chunk.score for chunk in chunks)
     return max(0.0, min(top_score / _RERANK_MAX_SCORE, 1.0))
 
@@ -64,8 +70,13 @@ def _citation_coverage(citations: list[Citation]) -> float:
     return supported / len(valid)
 
 
-def _composite(retrieval: float, coverage: float) -> float:
-    """Combine the two confidence signals with equal weight."""
+def _composite(retrieval: float | None, coverage: float) -> float:
+    """Combine the two confidence signals with equal weight.
+
+    With no retrieval signal, citation coverage is all there is to go on.
+    """
+    if retrieval is None:
+        return coverage
     return 0.5 * retrieval + 0.5 * coverage
 
 
@@ -77,7 +88,10 @@ def answer_question(query: str, retriever: HybridRetriever | None = None) -> Ans
 
     # Not-found gate: nothing retrieved, or the best matches are too weak. Return a
     # structured refusal (with the sources we did check) instead of hallucinating.
-    if not chunks or retrieval < settings.retrieval_confidence_threshold:
+    # The gate is skipped without a relevance score; generation can still decline.
+    if not chunks or (
+        retrieval is not None and retrieval < settings.retrieval_confidence_threshold
+    ):
         logger.info("Low retrieval confidence (%.2f) for %r; returning not-found", retrieval, query)
         return AnswerResult(
             answer=_NOT_FOUND_MESSAGE,
