@@ -2,6 +2,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
+
+
+def is_stale(chunk_id: str, metadata: dict | None, root: Path, keep_ids: set[str]) -> bool:
+    """True if a stored chunk came from under ``root`` but is no longer produced."""
+    path = (metadata or {}).get("path")
+    return bool(path) and chunk_id not in keep_ids and Path(path).is_relative_to(root)
 
 
 @dataclass

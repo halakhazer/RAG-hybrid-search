@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+from pathlib import Path
 
 from app.chunking import AVAILABLE_STRATEGIES, chunk_documents
 from app.config import settings
@@ -34,11 +35,16 @@ def build_index(
     chunks = chunk_documents(documents, strategy=strategy)
     if not chunks:
         logger.warning("No chunks produced from %s; nothing to index.", path)
-        return dense, sparse
 
     # Same chunk set into both indexes
     dense.add(chunks)
     sparse.add(chunks)
+
+    # Then drop what this path no longer produces (edited or deleted content).
+    root = Path(path).resolve()
+    keep_ids = {chunk.chunk_id for chunk in chunks}
+    dense.prune(root, keep_ids)
+    sparse.prune(root, keep_ids)
     logger.info(
         "Indexed %d chunk(s) from %s | dense=%d sparse=%d",
         len(chunks),

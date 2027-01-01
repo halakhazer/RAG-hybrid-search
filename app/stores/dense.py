@@ -7,13 +7,14 @@ the question and return the nearest chunks by cosine similarity.
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 import chromadb
 
 from app.chunking import Chunk
 from app.config import settings
 from app.embeddings import embed_query, embed_texts
-from app.stores.base import RetrievedChunk
+from app.stores.base import RetrievedChunk, is_stale
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +42,18 @@ class DenseStore:
             metadatas=[chunk.as_metadata() for chunk in chunks],
         )
         logger.info("Dense store upserted %d chunk(s)", len(chunks))
+
+    def prune(self, root: Path, keep_ids: set[str]) -> None:
+        """Delete chunks under ``root`` whose ids are not in ``keep_ids``."""
+        stored = self._collection.get(include=["metadatas"])
+        stale = [
+            chunk_id
+            for chunk_id, metadata in zip(stored["ids"], stored["metadatas"])
+            if is_stale(chunk_id, metadata, root, keep_ids)
+        ]
+        if stale:
+            self._collection.delete(ids=stale)
+            logger.info("Dense store pruned %d stale chunk(s)", len(stale))
 
     def query(self, text: str, k: int) -> list[RetrievedChunk]:
         """Return the ``k`` nearest chunks to ``text`` by cosine similarity."""

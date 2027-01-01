@@ -43,6 +43,7 @@ class Chunk:
     char_count: int         # len(text), kept for eval/analysis
     section: str | None = None   # heading path for structure-aware chunks
     page: int | None = None      # PDF page, carried from the loader
+    path: str = ""               # originating file path, used to prune stale chunks
 
     def as_metadata(self) -> dict:
         """Return non-text fields as a flat dict for the vector store."""
@@ -54,6 +55,7 @@ class Chunk:
             "char_count": self.char_count,
             "section": self.section,
             "page": self.page,
+            "path": self.path,
         }
         return {key: value for key, value in meta.items() if value is not None}
 
@@ -134,6 +136,7 @@ def chunk_document(doc: LoadedDocument, strategy: str | None = None) -> list[Chu
                 char_count=len(text),
                 section=section,
                 page=doc.page,
+                path=doc.path,
             )
         )
     return chunks

@@ -3,7 +3,11 @@ from __future__ import annotations
 
 import pytest
 
+import app.stores.dense as dense_module
+from app.config import settings
 from app.ingest import _parse_args, build_index
+from app.stores.dense import DenseStore
+from app.stores.sparse import SparseStore
 
 
 class _FakeStore:
@@ -19,6 +23,9 @@ class _FakeStore:
     def reset(self) -> None:
         self.reset_called = True
         self.added = []
+
+    def prune(self, root, keep_ids) -> None:
+        pass
 
     def count(self) -> int:
         return len(self.added)
@@ -66,3 +73,45 @@ def test_parse_args_reads_flags():
 def test_parse_args_rejects_unknown_strategy():
     with pytest.raises(SystemExit):  # argparse exits on invalid choice
         _parse_args(["--strategy", "semantic"])
+
+
+@pytest.fixture
+def real_stores(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "chroma_persist_dir", str(tmp_path / "chroma"))
+    monkeypatch.setattr(settings, "bm25_persist_dir", str(tmp_path / "bm25"))
+    monkeypatch.setattr(dense_module, "embed_texts", lambda texts: [[1.0, 0.0]] * len(texts))
+    return DenseStore(), SparseStore()
+
+
+def _texts(sparse):
+    return sorted(record["text"] for record in sparse._records)
+
+
+def test_reindex_drops_removed_sections_and_files(tmp_path, real_stores):
+    dense, sparse = real_stores
+    docs, other = tmp_path / "docs", tmp_path / "other"
+    docs.mkdir()
+    other.mkdir()
+    (docs / "a.md").write_text("# A\nkept\n# B\nretired", encoding="utf-8")
+    (docs / "gone.md").write_text("deleted later", encoding="utf-8")
+    (other / "o.md").write_text("indexed separately", encoding="utf-8")
+    build_index(path=str(other), dense=dense, sparse=sparse)
+    build_index(path=str(docs), dense=dense, sparse=sparse)
+
+    (docs / "a.md").write_text("# A\nkept", encoding="utf-8")
+    (docs / "gone.md").unlink()
+    build_index(path=str(docs), dense=dense, sparse=sparse)
+
+    assert _texts(sparse) == ["# A\nkept", "indexed separately"]
+    assert dense.count() == 2
+
+
+def test_reindexing_one_file_leaves_the_others(tmp_path, real_stores):
+    dense, sparse = real_stores
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "a.md").write_text("first", encoding="utf-8")
+    (tmp_path / "docs" / "b.md").write_text("second", encoding="utf-8")
+    build_index(path=str(tmp_path / "docs"), dense=dense, sparse=sparse)
+    build_index(path=str(tmp_path / "docs" / "a.md"), dense=dense, sparse=sparse)
+    assert _texts(sparse) == ["first", "second"]
+    assert dense.count() == 2
