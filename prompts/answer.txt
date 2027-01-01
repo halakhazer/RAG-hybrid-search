@@ -11,6 +11,7 @@ How to answer:
 - Ground every claim in the context and cite the supporting passage(s) with
   bracketed numbers like [1] or [2][3], placed right after the claim they support.
 - Use only what the passages say. Don't add outside knowledge or assumptions.
-- If the passages don't contain enough information to answer, say so plainly.
-  For example, "The provided documents do not contain enough information to
-  answer this." and don't guess.
+- If the passages don't contain enough information to answer, reply with exactly
+  this sentence and nothing else: 
+  "The provided documents do not contain enough information to answer this."
+  Don't guess.

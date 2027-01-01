@@ -11,7 +11,12 @@ from dataclasses import dataclass
 
 from app.citations import Citation, verify_citations
 from app.config import settings
-from app.generation import Source, generate_answer, number_sources
+from app.generation import (
+    NO_CONTEXT_MESSAGE,
+    Source,
+    generate_answer,
+    number_sources,
+)
 from app.retrieval import HybridRetriever
 from app.stores.base import RetrievedChunk
 
@@ -105,11 +110,18 @@ def answer_question(query: str, retriever: HybridRetriever | None = None) -> Ans
     citations = verify_citations(generated.answer, generated.sources)
     coverage = _citation_coverage(citations)
     composite = _composite(retrieval, coverage)
+    # A declined or uncited answer is never confident, however good retrieval was.
+    declined = NO_CONTEXT_MESSAGE in generated.answer
+    uncited = not any(c.valid for c in citations)
 
     return AnswerResult(
         answer=generated.answer,
         sources=generated.sources,
         citations=citations,
         confidence=Confidence(retrieval=retrieval, coverage=coverage, composite=composite),
-        low_confidence=composite < settings.retrieval_confidence_threshold,
+        low_confidence=(
+            declined
+            or uncited
+            or composite < settings.retrieval_confidence_threshold
+        ),
     )
