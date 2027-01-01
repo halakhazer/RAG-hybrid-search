@@ -18,9 +18,9 @@ from app.prompts import load_prompt
 
 logger = logging.getLogger(__name__)
 
-_CITATION_PATTERN = re.compile(r"\[(\d+)\]")
+_CITATION_PATTERN = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")  # [1] or [1, 2]
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
-_LEADING_CITATIONS = re.compile(r"^(?:\[\d+\]\s*)+")
+_LEADING_CITATIONS = re.compile(rf"^(?:{_CITATION_PATTERN.pattern}\s*)+")
 _SNIPPET_CHARS = 240
 _MAX_TOKENS = 512
 
@@ -44,10 +44,10 @@ def extract_citation_numbers(text: str) -> list[int]:
     seen: set[int] = set()
     ordered: list[int] = []
     for match in _CITATION_PATTERN.finditer(text):
-        number = int(match.group(1))
-        if number not in seen:
-            seen.add(number)
-            ordered.append(number)
+        for number in map(int, match.group(1).split(",")):
+            if number not in seen:
+                seen.add(number)
+                ordered.append(number)
     return ordered
 
 
