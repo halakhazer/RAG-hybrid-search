@@ -36,7 +36,7 @@ class Chunk:
     through indexing, retrieval, and citation."""
 
     text: str
-    chunk_id: str           # stable, deterministic id: "source::page::index"
+    chunk_id: str           # stable, deterministic id: "path::page::index"
     source: str             # originating file name
     chunk_index: int        # 0-based position within its loaded unit
     chunk_strategy: str     # which strategy produced it
@@ -127,7 +127,7 @@ def chunk_document(doc: LoadedDocument, strategy: str | None = None) -> list[Chu
         chunks.append(
             Chunk(
                 text=text,
-                chunk_id=f"{doc.source}::{doc.page or 0}::{index}",
+                chunk_id=f"{doc.path}::{doc.page or 0}::{index}",
                 source=doc.source,
                 chunk_index=index,
                 chunk_strategy=strategy,
