@@ -130,7 +130,7 @@ def _make_retrieve_fn(
         elif mode == "hybrid":
             results = hybrid.search(query, top_n=k)
         elif mode == "hybrid_rerank":
-            results = hybrid.retrieve(query)
+            results = hybrid.retrieve(query, top_k=k)
         else:
             raise ValueError(f"Unknown retrieval mode: {mode}")
         return [r.source for r in results if r.source]
