@@ -8,6 +8,8 @@ services:
     volumes:
       - ./corpus:/app/corpus
       - chroma_data:/app/.chroma
+      - bm25_data:/app/.bm25
 
 volumes:
   chroma_data:
+  bm25_data:
