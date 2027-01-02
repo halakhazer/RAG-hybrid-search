@@ -1,5 +1,7 @@
 # rag-hybrid — RAG Pipeline with Hybrid Search Over Internal Docs
 
+[![tests](https://github.com/halakhazer/RAG-hybrid-search/actions/workflows/tests.yml/badge.svg)](https://github.com/halakhazer/RAG-hybrid-search/actions/workflows/tests.yml)
+
 A retrieval-augmented generation service that ingests documentation, indexes it
 with **both** dense (vector) and sparse (BM25) search, retrieves with **hybrid
 fusion + reranking**, and generates **grounded answers with verified inline
@@ -27,7 +29,8 @@ Built in phases; each is runnable and tested.
   (dense / sparse / hybrid / hybrid+rerank) and end-to-end metrics.
 - [ ] **API service (FastAPI)**: *planned, not yet implemented.*
 - [ ] **Dashboard / UI**: *planned, not yet implemented.*
-- [ ] **Containerization (Docker / docker-compose)**: *planned, not yet implemented.*
+- [x] **Containerization**: Dockerfile and docker-compose with persistent
+  dense and sparse indexes.
 
 ## Architecture
 
@@ -76,6 +79,14 @@ Run the tests (offline, no API key needed):
 python -m pytest -q
 ```
 
+## Docker
+
+```bash
+cp .env.example .env                                  # add your API keys
+docker compose run --rm api python -m app.ingest      # build the indexes
+docker compose up --build                             # http://localhost:8000/health
+```
+
 ## Layout
 
 ```
@@ -118,3 +129,7 @@ On the shipped synthetic corpus (~17 chunks), retrieval recall@5 saturates near
 100% for every mode, the corpus is too small to separate them at that depth. The
 harness supports lower `k` (e.g. `--k 1`) and end-to-end metrics; a larger corpus
 is the intended way to produce a meaningful retrieval ablation.
+
+## License
+
+[MIT](LICENSE)
