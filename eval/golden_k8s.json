@@ -1,0 +1,26 @@
+[
+  {
+    "id": "nodeport_range",
+    "type": "lookup",
+    "question": "Which ports can a NodePort service get if I don't configure anything?",
+    "answerable": true,
+    "expected_sources": ["services-networking-service.md"],
+    "reference_answer": "A port in the default range 30000-32767."
+  },
+  {
+    "id": "job_retries",
+    "type": "lookup",
+    "question": "How many times is a failing Job retried before Kubernetes gives up, by default?",
+    "answerable": true,
+    "expected_sources": ["workloads-controllers-job.md"],
+    "reference_answer": "backoffLimit defaults to 6."
+  },
+  {
+    "id": "kubeadm_install",
+    "type": "no_answer",
+    "question": "What command do I run to create a new cluster with kubeadm?",
+    "answerable": false,
+    "expected_sources": [],
+    "reference_answer": "Not covered by these pages; the system should decline."
+  }
+]
