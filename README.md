@@ -141,6 +141,22 @@ similar documents (two APIs, employee and contractor terms). Keyword search alon
 already reaches 88% recall@1 and 97% recall@3, so compare the modes at low depth
 (`--k 1`) and don't expect the numbers to carry over to a large corpus.
 
+## Larger corpus: Kubernetes docs
+
+For a harder test, build a corpus from 70 pages of the Kubernetes documentation
+(workloads, networking, storage), pinned to one commit:
+
+```bash
+python -m eval.build_k8s_corpus                        # writes corpora/k8s/
+python -m app.ingest --reset --path corpora/k8s        # replaces the current index
+python -m eval.runner --golden eval/golden_k8s.json --k 1 --full --name k8s
+```
+
+`eval/golden_k8s.json` holds only a few starter questions, too few to compare
+retrieval modes. Run `python -m app.ingest --reset` to go back to the small
+corpus. The Kubernetes documentation is (c) The Kubernetes Authors,
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## License
 
 [MIT](LICENSE)

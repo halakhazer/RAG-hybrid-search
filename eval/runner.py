@@ -149,11 +149,12 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Evaluate the RAG pipeline over the golden set.")
     parser.add_argument("--full", action="store_true", help="Also run end-to-end pipeline metrics (uses the LLM).")
     parser.add_argument("--name", default="latest", help="Name for the saved results file.")
+    parser.add_argument("--golden", default=None, help="Question set (default: eval/golden.json).")
     parser.add_argument("--k", type=int, default=settings.final_top_k, help="Retrieval depth (recall@k).")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
-    cases = load_cases()
+    cases = load_cases(args.golden)
     dense, sparse = DenseStore(), SparseStore()
     hybrid = HybridRetriever(dense=dense, sparse=sparse)
 
