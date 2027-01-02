@@ -8,8 +8,8 @@ fusion + reranking**, and generates **grounded answers with verified inline
 citations**, refusing to answer when the retrieved context doesn't support one.
 
 > **Note on the corpus:** this repo ships a small **synthetic** corpus ("Helix
-> Systems": an employee handbook, an IT/security policy, and an internal API
-> reference), authored to exercise the pipeline and give the evaluation set clean
+> Systems": HR, security, travel, office and on-call policies plus two internal
+> API references), authored to exercise the pipeline and give the evaluation set clean
 > ground truth. It is a deliberate test harness, not real company data.
 
 ## Status
@@ -136,10 +136,10 @@ tests/             # test suite
 
 ### Evaluation caveat
 
-On the shipped synthetic corpus (~17 chunks), retrieval recall@5 saturates near
-100% for every mode, the corpus is too small to separate them at that depth. The
-harness supports lower `k` (e.g. `--k 1`) and end-to-end metrics; a larger corpus
-is the intended way to produce a meaningful retrieval ablation.
+The synthetic corpus is small (8 documents, 40 chunks), with deliberately
+similar documents (two APIs, employee and contractor terms). Keyword search alone
+already reaches 88% recall@1 and 97% recall@3, so compare the modes at low depth
+(`--k 1`) and don't expect the numbers to carry over to a large corpus.
 
 ## License
 

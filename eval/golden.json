@@ -173,6 +173,128 @@
     "question": "What is the limit?",
     "answerable": true,
     "expected_sources": [],
-    "reference_answer": "Ambiguous: 'limit' could mean the Atlas rate limit (600 requests/min), the expense approval limit (500 USD), or vacation carryover (5 days). A good answer asks which, or addresses the most likely one."
+    "reference_answer": "Ambiguous: 'limit' could mean an API rate limit (Atlas 600 requests/min, Beacon 120 messages/min), the expense approval limit (500 USD), the hotel cap, or vacation carryover (5 days). A good answer asks which, or addresses the most likely one."
+  },
+  {
+    "id": "contractor_vacation",
+    "type": "lookup",
+    "question": "As an independent contractor, do I earn paid time off?",
+    "answerable": true,
+    "expected_sources": [
+      "contractor_guide.md"
+    ],
+    "reference_answer": "No, contractors do not accrue paid vacation or sick leave."
+  },
+  {
+    "id": "contractor_payment",
+    "type": "lookup",
+    "question": "How long after approval does a contractor's invoice get paid?",
+    "answerable": true,
+    "expected_sources": [
+      "contractor_guide.md"
+    ],
+    "reference_answer": "Net 45 days from approval."
+  },
+  {
+    "id": "hotel_cap",
+    "type": "lookup",
+    "question": "What is the most I can spend per night on a hotel in an expensive city?",
+    "answerable": true,
+    "expected_sources": [
+      "travel_policy.md"
+    ],
+    "reference_answer": "260 USD in high-cost cities."
+  },
+  {
+    "id": "flight_class",
+    "type": "lookup",
+    "question": "Can I fly anything better than economy on a long trip?",
+    "answerable": true,
+    "expected_sources": [
+      "travel_policy.md"
+    ],
+    "reference_answer": "Premium economy is allowed on flights longer than 8 hours."
+  },
+  {
+    "id": "beacon_token",
+    "type": "lookup",
+    "question": "How long is a Beacon token valid?",
+    "answerable": true,
+    "expected_sources": [
+      "beacon_api_reference.md"
+    ],
+    "reference_answer": "60 minutes."
+  },
+  {
+    "id": "beacon_429",
+    "type": "lookup",
+    "question": "What does BEACON-429 mean?",
+    "answerable": true,
+    "expected_sources": [
+      "beacon_api_reference.md"
+    ],
+    "reference_answer": "The rate limit of 120 messages per minute per service was exceeded."
+  },
+  {
+    "id": "beacon_timeout",
+    "type": "lookup",
+    "question": "What is the default timeout for Beacon requests?",
+    "answerable": true,
+    "expected_sources": [
+      "beacon_api_reference.md"
+    ],
+    "reference_answer": "BEACON_TIMEOUT_MS defaults to 10000 milliseconds."
+  },
+  {
+    "id": "sev1_ack",
+    "type": "lookup",
+    "question": "The whole product is down for customers. How fast must the primary responder react?",
+    "answerable": true,
+    "expected_sources": [
+      "oncall_runbook.md"
+    ],
+    "reference_answer": "It is a SEV1, so the page must be acknowledged within 5 minutes."
+  },
+  {
+    "id": "page_escalation",
+    "type": "lookup",
+    "question": "What happens if nobody answers the page?",
+    "answerable": true,
+    "expected_sources": [
+      "oncall_runbook.md"
+    ],
+    "reference_answer": "It escalates to the secondary after 10 minutes and the engineering manager after 20 minutes."
+  },
+  {
+    "id": "guest_network",
+    "type": "lookup",
+    "question": "Can my visitor reach internal systems over the office Wi-Fi?",
+    "answerable": true,
+    "expected_sources": [
+      "office_guide.md"
+    ],
+    "reference_answer": "No, the guest network has no route to internal systems."
+  },
+  {
+    "id": "retry_compare",
+    "type": "multi_hop",
+    "question": "How do the default retry counts of Atlas and Beacon differ?",
+    "answerable": true,
+    "expected_sources": [
+      "atlas_api_reference.md",
+      "beacon_api_reference.md"
+    ],
+    "reference_answer": "Atlas defaults to 3 retries and Beacon to 5."
+  },
+  {
+    "id": "lost_laptop_trip",
+    "type": "multi_hop",
+    "question": "My laptop went missing at an airport. Who do I tell, and how quickly?",
+    "answerable": true,
+    "expected_sources": [
+      "travel_policy.md",
+      "it_security_policy.md"
+    ],
+    "reference_answer": "Report it through the security incident process: email security@helix.example within 1 hour."
   }
 ]
