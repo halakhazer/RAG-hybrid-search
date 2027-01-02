@@ -27,7 +27,7 @@ Built in phases; each is runnable and tested.
   each cited claim, and a composite confidence score with a not-found gate.
 - [x] **Evaluation harness**: golden Q&A set + retrieval ablation
   (dense / sparse / hybrid / hybrid+rerank) and end-to-end metrics.
-- [ ] **API service (FastAPI)**: *planned, not yet implemented.*
+- [x] **API service (FastAPI)**: `POST /ask` and `GET /health`.
 - [ ] **Dashboard / UI**: *planned, not yet implemented.*
 - [x] **Containerization**: Dockerfile and docker-compose with persistent
   dense and sparse indexes.
@@ -66,6 +66,17 @@ Ask a question end-to-end:
 python -c "from app.pipeline import answer_question; r = answer_question('how much vacation do I get and can I carry days over?'); print(r.answer)"
 ```
 
+Or serve it over HTTP (interactive docs at `http://localhost:8000/docs`):
+
+```bash
+uvicorn app.api:app
+curl -X POST http://localhost:8000/ask -H "Content-Type: application/json" \
+  -d '{"question": "How many vacation days do I get?"}'
+```
+
+The API has no authentication and every question costs model calls, so keep it
+local.
+
 Run the evaluation:
 
 ```bash
@@ -84,7 +95,7 @@ python -m pytest -q
 ```bash
 cp .env.example .env                                  # add your API keys
 docker compose run --rm api python -m app.ingest      # build the indexes
-docker compose up --build                             # http://localhost:8000/health
+docker compose up --build                             # http://localhost:8000/docs
 ```
 
 ## Layout
